@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Dorm Maintenance Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <!-- Firebase Authentication -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .icon-box {
+        background: #4f46e5;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+        color: #111827;
+      }
+
+      .subtitle {
+        color: #6b7280;
+        font-size: 0.95rem;
+      }
+
+      .login-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+      }
+
+      .login-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .login-header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .login-header .icon-box {
+        display: inline-flex;
+        margin-bottom: 1rem;
+      }
+
+      .login-header h2 {
+        font-size: 1.5rem;
+        color: #111827;
+        margin-bottom: 0.5rem;
+      }
+
+      .login-header p {
+        color: #6b7280;
+        font-size: 0.95rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1.25rem;
+      }
+
+      label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      input {
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: border 0.3s, box-shadow 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+
+      input::placeholder {
+        color: #9ca3af;
+      }
+
+      .error-message {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      .success-message {
+        background: #d1fae5;
+        color: #065f46;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        display: none;
+      }
+
+      .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .remember-me input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #4f46e5;
+      }
+
+      .remember-me label {
+        margin-bottom: 0;
+        font-weight: 500;
+        cursor: pointer;
+        color: #4b5563;
+      }
+
+      .forgot-link {
+        color: #4f46e5;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      .forgot-link:hover {
+        color: #4338ca;
+        text-decoration: underline;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+      }
+
+      .btn-primary {
+        background: #4f46e5;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #4338ca;
+      }
+
+      .btn-primary:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+      }
+
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+
+      .divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e5e7eb;
+      }
+
+      .divider span {
+        padding: 0 1rem;
+        color: #6b7280;
+        font-size: 0.875rem;
+      }
+
+      .signup-link {
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.95rem;
+      }
+
+      .signup-link a {
+        color: #4f46e5;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+      }
+
+      .signup-link a:hover {
+        color: #4338ca;
+        text-decoration: underline;
+      }
+
+      .footer {
+        text-align: center;
+        padding: 1rem;
+        color: #6b7280;
+        font-size: 0.875rem;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .login-card {
+          padding: 1.5rem;
+        }
+
+        .form-options {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="icon-box">
+            <i
+              data-lucide="wrench"
+              style="color: white; width: 32px; height: 32px"></i>
+          </div>
+          <div>
+            <h1>Dorm Maintenance Portal</h1>
+            <p class="subtitle">Submit and track maintenance requests</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="icon-box">
+            <i
+              data-lucide="log-in"
+              style="color: white; width: 32px; height: 32px"></i>
+          </div>
+          <h2>Welcome Back</h2>
+          <p>Sign in to your account to continue</p>
+        </div>
+
+        <!-- Error/Success Messages -->
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="your.email@university.edu"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter your password"
+              required />
+          </div>
+
+          <div class="form-options">
+            <div class="remember-me">
+              <input type="checkbox" id="remember" />
+              <label for="remember">Remember me</label>
+            </div>
+            <a
+              href="#"
+              class="forgot-link"
+              onclick="handleForgotPassword(event)"
+              >Forgot password?</a
+            >
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn btn-primary">
+            Sign In
+          </button>
+
+          <div class="divider">
+            <span>or</span>
+          </div>
+
+          <p class="signup-link">
+            Don't have an account?
+            <a href="#" onclick="showSignup()">Sign up</a>
+          </p>
+        </form>
+
+        <!-- Signup Form (hidden by default) -->
+        <form
+          id="signupForm"
+          onsubmit="handleSignup(event)"
+          style="display: none">
+          <div class="form-group">
+            <label for="signupName">Full Name</label>
+            <input
+              type="text"
+              id="signupName"
+              placeholder="Enter your full name"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="signupEmail">Email Address</label>
+            <input
+              type="email"
+              id="signupEmail"
+              placeholder="your.email@university.edu"
+              required />
+          </div>
+
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <input
+              type="password"
+              id="signupPassword"
+              placeholder="Create a password (min 6 characters)"
+              required
+              minlength="6" />
+          </div>
+
+          <div class="form-group">
+            <label for="signupConfirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="signupConfirmPassword"
+              placeholder="Confirm your password"
+              required />
+          </div>
+
+          <button type="submit" id="signupBtn" class="btn btn-primary">
+            Create Account
+          </button>
+
+          <div class="divider">
+            <span>or</span>
+          </div>
+
+          <p class="signup-link">
+            Already have an account?
+            <a href="#" onclick="showLogin()">Sign in</a>
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer">
+      &copy; 2024 Dorm Maintenance Portal. All rights reserved.
+    </div>
+
+    <!-- Firebase Configuration -->
+    <script src="firebase-config.js"></script>
+
+    <script>
+      // Show/hide functions for login/signup forms
+      function showSignup() {
+        document.getElementById("loginForm").style.display = "none";
+        document.getElementById("signupForm").style.display = "block";
+        clearMessages();
+      }
+
+      function showLogin() {
+        document.getElementById("signupForm").style.display = "none";
+        document.getElementById("loginForm").style.display = "block";
+        clearMessages();
+      }
+
+      function clearMessages() {
+        document.getElementById("errorMessage").style.display = "none";
+        document.getElementById("successMessage").style.display = "none";
+      }
+
+      function showError(message) {
+        const errorEl = document.getElementById("errorMessage");
+        errorEl.textContent = message;
+        errorEl.style.display = "block";
+      }
+
+      function showSuccess(message) {
+        const successEl = document.getElementById("successMessage");
+        successEl.textContent = message;
+        successEl.style.display = "block";
+      }
+
+      // Handle login with Firebase
+      async function handleLogin(event) {
+        event.preventDefault();
+        clearMessages();
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const remember = document.getElementById("remember").checked;
+        const loginBtn = document.getElementById("loginBtn");
+
+        // Disable button during login
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Signing in...";
+
+        try {
+          // Configure persistence based on "Remember me"
+          const persistence = remember
+            ? firebase.auth.Auth.Persistence.LOCAL
+            : firebase.auth.Auth.Persistence.SESSION;
+
+          await auth.setPersistence(persistence);
+
+          // Sign in with Firebase
+          const userCredential = await auth.signInWithEmailAndPassword(
+            email,
+            password
+          );
+
+          showSuccess("Login successful! Redirecting...");
+
+          // Redirect to main page
+          setTimeout(() => {
+            window.location.href = "zhyar.html";
+          }, 1000);
+        } catch (error) {
+          handleAuthError(error);
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Sign In";
+        }
+      }
+
+      // Handle signup with Firebase
+      async function handleSignup(event) {
+        event.preventDefault();
+        clearMessages();
+
+        const name = document.getElementById("signupName").value;
+        const email = document.getElementById("signupEmail").value;
+        const password = document.getElementById("signupPassword").value;
+        const confirmPassword = document.getElementById(
+          "signupConfirmPassword"
+        ).value;
+        const signupBtn = document.getElementById("signupBtn");
+
+        // Validate passwords match
+        if (password !== confirmPassword) {
+          showError("Passwords do not match");
+          return;
+        }
+
+        // Validate password strength
+        if (password.length < 6) {
+          showError("Password must be at least 6 characters");
+          return;
+        }
+
+        // Disable button during signup
+        signupBtn.disabled = true;
+        signupBtn.textContent = "Creating account...";
+
+        try {
+          // Create user with Firebase
+          const userCredential = await auth.createUserWithEmailAndPassword(
+            email,
+            password
+          );
+          const user = userCredential.user;
+
+          // Update user profile with name
+          await user.updateProfile({
+            displayName: name,
+          });
+
+          // Save user data to Firestore
+          try {
+            await db.collection("users").doc(user.uid).set({
+              fullName: name,
+              email: email,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+            console.log("User data saved to Firestore successfully");
+          } catch (firestoreError) {
+            console.error("Error saving to Firestore:", firestoreError);
+            // Don't throw here, continue with signup
+          }
+
+          // Send email verification
+          await user.sendEmailVerification();
+
+          showSuccess(
+            "Account created! Please check your email to verify your account."
+          );
+
+          // Clear form
+          document.getElementById("signupForm").reset();
+
+          // Show login form after a delay
+          setTimeout(() => {
+            showLogin();
+            showSuccess(
+              "Account created! Please verify your email and sign in."
+            );
+          }, 3000);
+        } catch (error) {
+          handleAuthError(error);
+        } finally {
+          signupBtn.disabled = false;
+          signupBtn.textContent = "Create Account";
+        }
+      }
+
+      // Handle forgot password
+      async function handleForgotPassword(event) {
+        event.preventDefault();
+        clearMessages();
+
+        const email = prompt(
+          "Enter your email address to reset your password:"
+        );
+
+        if (!email) return;
+
+        try {
+          await auth.sendPasswordResetEmail(email);
+          showSuccess("Password reset email sent! Check your inbox.");
+        } catch (error) {
+          handleAuthError(error);
+        }
+      }
+
+      // Handle Firebase auth errors
+      function handleAuthError(error) {
+        console.error("Auth Error:", error);
+
+        const errorCodes = {
+          "auth/email-already-in-use": "This email is already registered.",
+          "auth/invalid-email": "Please enter a valid email address.",
+          "auth/operation-not-allowed": "This operation is not allowed.",
+          "auth/weak-password":
+            "Password is too weak. Use at least 6 characters.",
+          "auth/user-disabled": "This account has been disabled.",
+          "auth/user-not-found": "No account found with this email.",
+          "auth/wrong-password": "Incorrect password.",
+          "auth/too-many-requests":
+            "Too many attempts. Please try again later.",
+          "auth/network-request-failed":
+            "Network error. Please check your connection.",
+          "auth/invalid-credential": "Invalid credentials. Please try again.",
+        };
+
+        const message =
+          errorCodes[error.code] || "An error occurred. Please try again.";
+        showError(message);
+      }
+
+      // Check if user is already logged in
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          // User is logged in, redirect to main page
+          window.location.href = "zhyar.html";
+        }
+      });
+
+      // Initialize icons when page loads
+      document.addEventListener("DOMContentLoaded", function () {
+        lucide.createIcons();
+      });
+    </script>
+  </body>
+</html>

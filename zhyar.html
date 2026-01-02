@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dorm Maintenance Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <!-- Firebase Authentication -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <!-- Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+        min-height: 100vh;
+      }
+
+      .header {
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .icon-box {
+        background: #4f46e5;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+        color: #111827;
+      }
+
+      .subtitle {
+        color: #6b7280;
+        font-size: 0.95rem;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #4f46e5;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      .user-name {
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .user-email {
+        font-size: 0.85rem;
+        color: #6b7280;
+      }
+
+      .logout-btn {
+        background: white;
+        color: #374151;
+        border: 1px solid #d1d5db;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s;
+      }
+
+      .logout-btn:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+      }
+
+      .new-ticket-btn {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background 0.3s;
+      }
+
+      .new-ticket-btn:hover {
+        background: #4338ca;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+
+      .card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+
+      label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      input,
+      select,
+      textarea {
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        transition: border 0.3s, box-shadow 0.3s;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      }
+
+      textarea {
+        resize: vertical;
+        font-family: inherit;
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+      }
+
+      .btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        border: none;
+      }
+
+      .btn-primary {
+        background: #4f46e5;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #4338ca;
+      }
+
+      .btn-secondary {
+        background: white;
+        color: #374151;
+        border: 1px solid #d1d5db;
+      }
+
+      .btn-secondary:hover {
+        background: #f9fafb;
+      }
+
+      .filters {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      .filter-btn.active {
+        background: #4f46e5;
+        color: white;
+      }
+
+      .filter-btn:hover {
+        background: #e5e7eb;
+      }
+
+      .filter-btn.active:hover {
+        background: #4338ca;
+      }
+
+      .search-box {
+        position: relative;
+        width: 100%;
+        max-width: 320px;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding-left: 2.5rem;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+      }
+
+      .ticket {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: box-shadow 0.3s;
+      }
+
+      .ticket:hover {
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .ticket-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .ticket-icon {
+        background: #eef2ff;
+        color: #4f46e5;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+      }
+
+      .ticket-title {
+        flex: 1;
+      }
+
+      .ticket-title h3 {
+        font-size: 1.1rem;
+        color: #111827;
+        margin-bottom: 0.25rem;
+      }
+
+      .ticket-meta {
+        font-size: 0.875rem;
+        color: #6b7280;
+      }
+
+      .ticket-description {
+        color: #374151;
+        margin-bottom: 1rem;
+        line-height: 1.6;
+      }
+
+      .ticket-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .tag {
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .tag-status-open {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .tag-status-in-progress {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .tag-status-completed {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .tag-priority-low {
+        background: #f3f4f6;
+        color: #374151;
+      }
+      .tag-priority-medium {
+        background: #fed7aa;
+        color: #9a3412;
+      }
+      .tag-priority-high {
+        background: #fecaca;
+        color: #991b1b;
+      }
+      .tag-category {
+        background: #f3e8ff;
+        color: #6b21a8;
+      }
+
+      .ticket-info {
+        text-align: right;
+        font-size: 0.875rem;
+      }
+
+      .ticket-info p {
+        margin-bottom: 0.25rem;
+      }
+
+      .info-label {
+        color: #6b7280;
+      }
+
+      .info-value {
+        font-weight: 600;
+        color: #111827;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem;
+      }
+
+      .empty-icon {
+        color: #9ca3af;
+        margin: 0 auto 1rem;
+      }
+
+      .empty-state h3 {
+        font-size: 1.25rem;
+        color: #374151;
+        margin-bottom: 0.5rem;
+      }
+
+      .empty-state p {
+        color: #6b7280;
+      }
+
+      /* Loading screen */
+      .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .loading-spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #e5e7eb;
+        border-top-color: #4f46e5;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Auth required screen */
+      .auth-required {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      .auth-card {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 3rem;
+        text-align: center;
+        max-width: 400px;
+      }
+
+      .auth-card .icon-box {
+        display: inline-flex;
+        margin-bottom: 1.5rem;
+      }
+
+      .auth-card h2 {
+        font-size: 1.5rem;
+        color: #111827;
+        margin-bottom: 0.5rem;
+      }
+
+      .auth-card p {
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .filters {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .search-box {
+          max-width: 100%;
+        }
+
+        .header-content {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .header-right {
+          width: 100%;
+          justify-content: space-between;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+      <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Auth Required Screen -->
+    <div id="authRequired" class="auth-required hidden">
+      <div class="auth-card">
+        <div class="icon-box">
+          <i
+            data-lucide="lock"
+            style="color: white; width: 32px; height: 32px"></i>
+        </div>
+        <h2>Authentication Required</h2>
+        <p>Please sign in to access the Dorm Maintenance Portal.</p>
+        <a
+          href="login.html"
+          class="btn btn-primary"
+          style="text-decoration: none; display: inline-block">
+          Go to Login
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="hidden">
+      <div class="header">
+        <div class="header-content">
+          <div class="header-left">
+            <div class="icon-box">
+              <i
+                data-lucide="wrench"
+                style="color: white; width: 32px; height: 32px"></i>
+            </div>
+            <div>
+              <h1>Dorm Maintenance Portal</h1>
+              <p class="subtitle">Submit and track maintenance requests</p>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="user-info">
+              <div class="user-avatar" id="userAvatar">U</div>
+              <div>
+                <div class="user-name" id="userName">User</div>
+                <div class="user-email" id="userEmail">user@email.com</div>
+              </div>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">
+              <i data-lucide="log-out" style="width: 18px; height: 18px"></i>
+              <span>Logout</span>
+            </button>
+            <button class="new-ticket-btn" onclick="toggleForm()">
+              <i data-lucide="plus" style="width: 20px; height: 20px"></i>
+              <span>New Ticket</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- New Ticket Form -->
+        <div id="ticketForm" class="card hidden">
+          <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem; color: #111827">
+            Submit Maintenance Request
+          </h2>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="category">
+                <option value="">Select category</option>
+                <option value="electrical">Electrical</option>
+                <option value="plumbing">Plumbing</option>
+                <option value="structural">Structural/Room Repair</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Priority *</label>
+              <select id="priority">
+                <option value="low">Low - Can wait a few days</option>
+                <option value="medium">Medium - Within 48 hours</option>
+                <option value="high">High - Urgent attention needed</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Building *</label>
+              <input type="text" id="building" placeholder="e.g., Building A" />
+            </div>
+
+            <div class="form-group">
+              <label>Room Number *</label>
+              <input type="text" id="room" placeholder="e.g., 304" />
+            </div>
+
+            <div class="form-group">
+              <label>Your Name *</label>
+              <input type="text" id="studentName" placeholder="Full name" />
+            </div>
+
+            <div class="form-group">
+              <label>Email *</label>
+              <input
+                type="email"
+                id="studentEmail"
+                placeholder="your.email@university.edu" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 1.5rem">
+            <label>Description *</label>
+            <textarea
+              id="description"
+              rows="4"
+              placeholder="Please describe the issue in detail..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-secondary" onclick="toggleForm()">
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="submitTicket()">
+              Submit Ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card">
+          <div class="filters">
+            <div class="filter-buttons">
+              <button class="filter-btn active" onclick="filterTickets('all')">
+                All
+              </button>
+              <button class="filter-btn" onclick="filterTickets('open')">
+                Open
+              </button>
+              <button class="filter-btn" onclick="filterTickets('in-progress')">
+                In Progress
+              </button>
+              <button class="filter-btn" onclick="filterTickets('completed')">
+                Completed
+              </button>
+            </div>
+            <div class="search-box">
+              <i
+                data-lucide="search"
+                class="search-icon"
+                style="width: 20px; height: 20px"></i>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by room, building, or name..."
+                oninput="searchTickets()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tickets List -->
+        <div id="ticketsList"></div>
+      </div>
+    </div>
+
+    <!-- Firebase Configuration -->
+    <script src="firebase-config.js"></script>
+
+    <script>
+      let currentFilter = "all";
+      let currentSearch = "";
+      let currentUser = null;
+      let buildings = [];
+      let tickets = [];
+
+      const categoryIcons = {
+        electrical: "zap",
+        plumbing: "droplet",
+        structural: "home",
+        other: "wrench",
+      };
+
+      // Initialize buildings in Firestore if empty
+      async function initializeBuildings() {
+        try {
+          const buildingsSnapshot = await db.collection("buildings").get();
+          if (buildingsSnapshot.empty) {
+            // Add default buildings
+            const defaultBuildings = [
+              { name: "Building A", floors: 5, roomsPerFloor: 20 },
+              { name: "Building B", floors: 4, roomsPerFloor: 16 },
+              { name: "Building C", floors: 6, roomsPerFloor: 24 },
+              { name: "Building D", floors: 3, roomsPerFloor: 12 },
+            ];
+
+            for (const building of defaultBuildings) {
+              await db.collection("buildings").add({
+                ...building,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              });
+            }
+          }
+        } catch (error) {
+          console.error("Error initializing buildings:", error);
+        }
+      }
+
+      // Load buildings from Firestore
+      async function loadBuildings() {
+        try {
+          const buildingsSnapshot = await db.collection("buildings").get();
+          buildings = buildingsSnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+          return buildings;
+        } catch (error) {
+          console.error("Error loading buildings:", error);
+          // Return default buildings if Firestore fails
+          return [
+            { id: "1", name: "Building A", floors: 5, roomsPerFloor: 20 },
+            { id: "2", name: "Building B", floors: 4, roomsPerFloor: 16 },
+            { id: "3", name: "Building C", floors: 6, roomsPerFloor: 24 },
+            { id: "4", name: "Building D", floors: 3, roomsPerFloor: 12 },
+          ];
+        }
+      }
+
+      // Load tickets from Firestore
+      async function loadTickets() {
+        try {
+          const ticketsSnapshot = await db
+            .collection("tickets")
+            .orderBy("dateSubmitted", "desc")
+            .get();
+          tickets = ticketsSnapshot.docs.map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }));
+          return tickets;
+        } catch (error) {
+          console.error("Error loading tickets:", error);
+          return [];
+        }
+      }
+
+      // Save ticket to Firestore
+      async function saveTicketToFirestore(ticketData) {
+        try {
+          console.log("Attempting to save ticket to Firestore...");
+          const docRef = await db.collection("tickets").add({
+            ...ticketData,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+          console.log("Ticket saved successfully with ID:", docRef.id);
+          return docRef.id;
+        } catch (error) {
+          console.error("Error saving ticket:", error);
+          console.error("Error code:", error.code);
+          console.error("Error message:", error.message);
+          throw error;
+        }
+      }
+
+      // Check authentication state
+      auth.onAuthStateChanged(async (user) => {
+        if (user) {
+          // User is signed in
+          currentUser = user;
+          showMainContent();
+        } else {
+          // User is signed out
+          showAuthRequired();
+        }
+      });
+
+      async function showMainContent() {
+        document.getElementById("loadingScreen").classList.add("hidden");
+        document.getElementById("authRequired").classList.add("hidden");
+        document.getElementById("mainContent").classList.remove("hidden");
+
+        // Update user info
+        let displayName = currentUser.displayName || "User";
+        const email = currentUser.email || "user@email.com";
+
+        // Fetch user data from Firestore
+        try {
+          const userDoc = await db.collection("users").doc(currentUser.uid).get();
+          if (userDoc.exists) {
+            const userData = userDoc.data();
+            displayName = userData.fullName || displayName;
+          }
+        } catch (error) {
+          console.error("Error fetching user data from Firestore:", error);
+        }
+
+        document.getElementById("userName").textContent = displayName;
+        document.getElementById("userEmail").textContent = email;
+        document.getElementById("userAvatar").textContent = displayName
+          .charAt(0)
+          .toUpperCase();
+
+        // Pre-fill form with user info
+        document.getElementById("studentName").value = displayName;
+        document.getElementById("studentEmail").value = email;
+
+        // Initialize and load data from Firestore
+        await initializeBuildings();
+        buildings = await loadBuildings();
+        await loadTickets();
+
+        // Initialize icons
+        lucide.createIcons();
+        renderTickets();
+      }
+
+      function showAuthRequired() {
+        document.getElementById("loadingScreen").classList.add("hidden");
+        document.getElementById("authRequired").classList.remove("hidden");
+        document.getElementById("mainContent").classList.add("hidden");
+        lucide.createIcons();
+      }
+
+      async function handleLogout() {
+        try {
+          await auth.signOut();
+          window.location.href = "login.html";
+        } catch (error) {
+          console.error("Logout error:", error);
+        }
+      }
+
+      function toggleForm() {
+        const form = document.getElementById("ticketForm");
+        form.classList.toggle("hidden");
+      }
+
+      async function submitTicket() {
+        const category = document.getElementById("category").value;
+        const building = document.getElementById("building").value;
+        const room = document.getElementById("room").value;
+        const description = document.getElementById("description").value;
+        const priority = document.getElementById("priority").value;
+        const studentName = document.getElementById("studentName").value;
+        const studentEmail = document.getElementById("studentEmail").value;
+
+        if (
+          !category ||
+          !building ||
+          !room ||
+          !description ||
+          !studentName ||
+          !studentEmail
+        ) {
+          alert("Please fill in all required fields");
+          return;
+        }
+
+        const newTicket = {
+          category,
+          building,
+          room,
+          description,
+          priority,
+          status: "open",
+          studentName,
+          studentEmail,
+          dateSubmitted: new Date().toISOString().split("T")[0],
+          assignedTo: "Unassigned",
+          userId: currentUser.uid,
+        };
+
+        try {
+          // Save to Firestore
+          await saveTicketToFirestore(newTicket);
+
+          // Reload tickets from Firestore
+          await loadTickets();
+
+          // Clear form
+          document.getElementById("category").value = "";
+          document.getElementById("building").value = "";
+          document.getElementById("room").value = "";
+          document.getElementById("description").value = "";
+          document.getElementById("priority").value = "medium";
+
+          toggleForm();
+          renderTickets();
+        } catch (error) {
+          alert("Error submitting ticket. Please try again.");
+        }
+      }
+
+      function filterTickets(status) {
+        currentFilter = status;
+
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.classList.add("active");
+
+        renderTickets();
+      }
+
+      function searchTickets() {
+        currentSearch = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        renderTickets();
+      }
+
+      function renderTickets() {
+        const filteredTickets = tickets.filter((ticket) => {
+          const matchesFilter =
+            currentFilter === "all" || ticket.status === currentFilter;
+          const matchesSearch =
+            ticket.room.toLowerCase().includes(currentSearch) ||
+            ticket.building.toLowerCase().includes(currentSearch) ||
+            ticket.studentName.toLowerCase().includes(currentSearch);
+          return matchesFilter && matchesSearch;
+        });
+
+        const ticketsList = document.getElementById("ticketsList");
+
+        if (filteredTickets.length === 0) {
+          ticketsList.innerHTML = `
+                    <div class="card empty-state">
+                        <i data-lucide="alert-circle" class="empty-icon" style="width: 64px; height: 64px;"></i>
+                        <h3>No tickets found</h3>
+                        <p>Try adjusting your filters or create a new ticket</p>
+                    </div>
+                `;
+          lucide.createIcons();
+          return;
+        }
+
+        ticketsList.innerHTML = filteredTickets
+          .map(
+            (ticket) => `
+                <div class="ticket">
+                    <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <div class="ticket-header">
+                                <div class="ticket-icon">
+                                    <i data-lucide="${
+                                      categoryIcons[ticket.category]
+                                    }" style="width: 20px; height: 20px;"></i>
+                                </div>
+                                <div class="ticket-title">
+                                    <h3>${ticket.building} - Room ${
+              ticket.room
+            }</h3>
+                                    <p class="ticket-meta">Ticket #${ticket.id.substring(
+                                      0,
+                                      8
+                                    )} • ${ticket.dateSubmitted}</p>
+                                </div>
+                            </div>
+                            
+                            <p class="ticket-description">${
+                              ticket.description
+                            }</p>
+                            
+                            <div class="ticket-tags">
+                                <span class="tag tag-status-${
+                                  ticket.status
+                                }">${ticket.status
+              .replace("-", " ")
+              .toUpperCase()}</span>
+                                <span class="tag tag-priority-${
+                                  ticket.priority
+                                }">${ticket.priority.toUpperCase()} PRIORITY</span>
+                                <span class="tag tag-category">${ticket.category.toUpperCase()}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="ticket-info">
+                            <p class="info-label">Submitted by</p>
+                            <p class="info-value">${ticket.studentName}</p>
+                            <p style="color: #6B7280; margin-bottom: 0.75rem;">${
+                              ticket.studentEmail
+                            }</p>
+                            <p class="info-label">Assigned to:</p>
+                            <p style="font-weight: 500; color: #374151;">${
+                              ticket.assignedTo
+                            }</p>
+                        </div>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+
+        lucide.createIcons();
+      }
+    </script>
+  </body>
+</html>
